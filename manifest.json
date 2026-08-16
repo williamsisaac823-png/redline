@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Redline",
+  "version": "1.0.0",
+  "description": "Pin comments, draw, edit text and tune styles on any page, then copy a punch list for Claude.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "Redline — click to arm on this page"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

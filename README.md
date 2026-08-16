@@ -1,0 +1,149 @@
+# Redline
+
+Mark up any web page, copy a punch list, paste it into Claude.
+
+Rebuilds the part of Claude Design you actually miss when you're reviewing a
+page in your own browser: click an element, pin a note to it, queue up a batch,
+send them all at once. Works on live sites and on `file://` HTML sitting on your
+desktop.
+
+---
+
+## Install it (4 clicks, one time)
+
+1. Open **`edge://extensions`**
+2. Turn on **Developer mode** (bottom-left toggle)
+3. Click **Load unpacked** → pick this folder → `builds\redline`
+4. On the Redline card that appears, turn on **Allow access to file URLs**
+
+> **Step 4 is the one that matters.** Without it Redline works on `https://` sites
+> but silently does nothing on your local `.html` files — which is most of what
+> you review. If Redline ever "doesn't open," check this toggle first.
+
+Pin it to the toolbar (puzzle-piece icon → pin) so it's one click away.
+
+**Just want to try it without installing?** Double-click
+**`Launch Edge with Redline.bat`**. It opens a separate Edge window with Redline
+already loaded and your normal Edge untouched. Drag any HTML file into it.
+
+---
+
+## Using it
+
+Click the toolbar button to arm Redline on the current page. Click it again to
+hide it, again to bring it back. Your marks are still there either way.
+
+Pick a mode, mark the page, then **Copy** and paste into Claude.
+
+| Mode | What it does |
+|---|---|
+| **📌 Pin** | Click any element, type what's wrong. The everyday one. |
+| **✏️ Draw** | Scribble over an area. The note attaches to whatever you crossed — good for "this whole block is off" when you don't want to pick one element. |
+| **✍️ Text** | Click text and edit it in place. Records the exact before → after. Use it instead of describing a copy change. |
+| **🎛️ Tune** | Click an element, get sliders for size, spacing, colour, radius. Drag them and the page updates live. Records the exact values you landed on. |
+
+**Esc** exits any mode. **Esc** also cancels an open note or discards tune changes.
+
+Each mark gets a checkbox. Tick the ones you want, leave the rest — the Copy
+button only takes what's ticked, same as "Select for Send to Claude."
+
+Marks **survive page reloads**, saved per URL. You'll reload constantly while
+Claude is making fixes; the list stays.
+
+### On phone-sized viewports
+
+When you're in DevTools device emulation, the panel would cover the bottom third
+of the page — so arming a mode **automatically drops it to a small pill** in the
+corner. Tap the pill any time to see the list. Turn the mode off and the panel
+comes back. You can also drag the panel by its header.
+
+---
+
+## What Claude actually receives
+
+The value isn't the note, it's what gets captured with it. Every mark carries a
+CSS selector that's been **verified to match exactly one element on the page**,
+so there's no guessing about which thing you meant:
+
+```markdown
+# Redline — live-wire.html
+
+`file:///C:/Users/isaac/Desktop/Projects/builds/tim-sharp/sites/live-wire.html`
+Reviewed at **440 × 956** · 3 items
+
+### 1 · PIN
+**headline is clipping at 440px**
+
+- `h1` — "We turn the lights on. And we can prove it."
+- selector: `h1`
+- box: 396 × 129 font: Fraunces 44px/43.12px colour: rgb(18, 22, 27)
+- in: `div#coldopen`
+
+### 2 · TUNE
+
+- `h1` — "We turn the lights on. And we can prove it."
+- selector: `h1`
+- font-size: `44px` → **`26px`**
+- in: `div#coldopen`
+
+### 3 · TEXT
+
+- `span.label` — "Contractors Inc. · Alpharetta GA"
+- selector: `div.wordmark > span.label`
+- text: "Contractors Inc. · Alpharetta GA" → **"TEXT A PHOTO"**
+- in: `div#coldopen`
+```
+
+Tune mode is the sharp one: it turns *"make it smaller"* into
+*`font-size: 44px → 26px`*. No round trip guessing what "smaller" meant.
+
+---
+
+## How it's built
+
+Four files, no dependencies, no build step, nothing running in the background.
+
+| File | Role |
+|---|---|
+| `manifest.json` | MV3. Permissions: `activeTab`, `scripting`, `storage`, plus host access so injection works reliably. |
+| `background.js` | 10 lines. Injects `redline.js` when you click the toolbar button. That's all it does. |
+| `redline.js` | Everything: picker, fingerprinting, the four modes, panel, markdown export. |
+| `Launch Edge with Redline.bat` | Optional zero-install launcher. |
+
+There is **no `content_scripts` block** — nothing is injected into any page until
+you click the button, and it's gone again on reload. No daemon, no local server,
+no always-on listener.
+
+The whole UI lives in a **shadow root**, so the host page's CSS can't reach it
+and Redline's styles can't leak onto the page you're reviewing. That matters on
+heavily-styled pages.
+
+### Notes for later
+
+- **The escape hatch.** If the Copy button ever fails, `__REDLINE__.md()` returns
+  the markdown. But content scripts run in an isolated world, so the DevTools
+  console won't see it until you switch the console's context dropdown (top-left
+  of the Console tab) from `top` to **Redline**.
+- **Clicks are resolved via `composedPath()`, not screen coordinates.** Early on
+  this used `elementFromPoint`, which broke on any click without coordinates —
+  keyboard activation and synthetic clicks both report 0,0 and got misread as
+  clicks on the page's top-left corner.
+- **Deliberately left out:** screenshot crops of pinned elements, and export to
+  a file. Clipboard covers the actual workflow; a local file write would need
+  folder-permission plumbing for little gain.
+
+---
+
+## Tests
+
+Two Playwright suites, both run against real Edge:
+
+- **Injection suite** — mounts `redline.js` on a real page and drives all four
+  modes through the actual UI, checking that generated selectors resolve to
+  exactly one element and that the markdown comes out right.
+- **Extension suite** — loads the unpacked extension for real, exercising
+  `background.js`, `chrome.storage` persistence across a reload, and the
+  toggle-don't-duplicate behaviour.
+
+52 assertions, all passing as of 2026-08-16. The suites live in the scratchpad
+rather than the repo; see `HANDOFF.md` if you want them checked in.
