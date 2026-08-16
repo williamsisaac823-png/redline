@@ -22,15 +22,14 @@ smaller" referred to.
 
 ## Current state
 
-**Works — verified in real Edge, 52 assertions passing:**
+**Works — verified in real Edge, 56 assertions passing (`npm test`):**
 
 - All four modes: Pin (note on element), Draw (scribble → note attached to
   elements underneath), Text (edit copy in place, records before → after),
   Tune (live sliders for size/spacing/colour, records exact from → to values).
 - Selector generation. Climbs from the element preferring `#id`, then
   `tag.class`, falling back to `:nth-of-type()`, re-querying at each step and
-  stopping at the shortest path that matches exactly one node. Verified against
-  a 295-element real page.
+  stopping at the shortest path that matches exactly one node.
 - Batch selection via checkboxes, markdown export to clipboard (with an
   `execCommand` fallback).
 - Persistence across page reloads via `chrome.storage.local`, keyed per URL.
@@ -40,14 +39,10 @@ smaller" referred to.
 
 **Not done / known gaps:**
 
-- **Test suites are not checked in.** Two Playwright scripts written during the
-  build (`test-redline.js`, `test-extension.js`) live outside the repo. Worth
-  moving into `tests/` if this gets iterated on. They resolve Playwright out of
-  the local npx cache by absolute path — brittle; a real devDependency would be
-  better.
 - **No icon.** Uses the default puzzle-piece. Cosmetic.
 - Chrome/Firefox untested. Chrome should be identical (same MV3); Firefox would
   need a manifest tweak.
+- The extension suite needs a headed browser, so it can't run in CI as-is.
 
 **Broken:** nothing known.
 
@@ -80,11 +75,14 @@ Worth recording, because two of these would have shipped silently:
 | `redline.js` | The whole tool — picker, fingerprinting, four modes, panel, markdown export. Self-contained, no dependencies. |
 | `Launch Edge with Redline.bat` | Optional launcher: opens Edge with the extension loaded in a throwaway profile. |
 | `README.md` | Install steps and usage. |
+| `tests/fixture.html` | Self-contained test page, shaped to stress the selector generator. |
+| `tests/injection.test.js` | Drives all four modes through the real UI. 43 assertions. |
+| `tests/extension.test.js` | Loads the unpacked extension for real. 13 assertions. |
+| `package.json` | Playwright as the only devDependency; `npm test` runs both suites. |
 
 ## Next steps
 
 1. **Install it** — 4 clicks per README, and don't miss "Allow access to file URLs."
 2. Use it on a real review pass and see whether the punch list format holds up
    once it actually reaches Claude.
-3. If it earns its keep: move the tests into `tests/`, add a real
-   `package.json` with Playwright as a devDependency, and add an icon.
+3. If it earns its keep: add an icon, and try it in Chrome (should be identical).

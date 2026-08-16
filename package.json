@@ -1,0 +1,15 @@
+{
+  "name": "redline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Claude Design's annotate workflow for any page in your browser.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/injection.test.js && node tests/extension.test.js",
+    "test:injection": "node tests/injection.test.js",
+    "test:extension": "node tests/extension.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}

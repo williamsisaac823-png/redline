@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redline test fixture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #12161b; color: #ece7dd;
+    font: 16px/1.5 Georgia, "Times New Roman", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hero { padding: 48px 24px 32px; position: relative; }
+  .wordmark { text-align: center; margin-bottom: 40px; }
+  .wordmark .name { display: block; font-size: 22px; font-weight: 700; letter-spacing: .01em; }
+  .wordmark .label {
+    display: block; margin-top: 6px; font-size: 10px; letter-spacing: .18em;
+    text-transform: uppercase; color: #c8763f; font-family: ui-monospace, monospace;
+  }
+  h1.hero-title {
+    font-size: 44px; line-height: 1.1; letter-spacing: -.01em;
+    margin-bottom: 18px; max-width: 12ch;
+  }
+  .hero-sub { font-size: 15px; color: #9ba3ad; max-width: 34ch; }
+
+  .services { padding: 32px 24px; border-top: 1px solid #232830; }
+  .services h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #c8763f; margin-bottom: 16px; }
+  .services ul { list-style: none; }
+  .services li { padding: 12px 0; border-bottom: 1px solid #1c2128; font-size: 15px; }
+  .services li .price { float: right; color: #9ba3ad; font-family: ui-monospace, monospace; font-size: 13px; }
+
+  .proof { padding: 32px 24px; border-top: 1px solid #232830; }
+  .proof .card { padding: 16px; border: 1px solid #232830; border-radius: 6px; margin-bottom: 12px; }
+  .proof .card p { font-size: 14px; font-style: italic; color: #c9cfd6; }
+  .proof .card cite { display: block; margin-top: 8px; font-size: 11px; font-style: normal; color: #7d858f; letter-spacing: .08em; text-transform: uppercase; }
+
+  .cta-bar {
+    display: flex; border-top: 1px solid #2b3038; margin-top: 24px;
+  }
+  .cta-bar a {
+    flex: 1; padding: 18px 8px; text-align: center; text-decoration: none;
+    color: #ece7dd; font-family: ui-monospace, monospace; font-size: 12px;
+    letter-spacing: .12em; text-transform: uppercase;
+  }
+  .cta-bar a.cta-primary { background: #c8763f; color: #12161b; font-weight: 700; }
+
+  footer { padding: 24px; font-size: 11px; color: #6b737d; text-align: center; }
+</style>
+</head>
+<body>
+
+<!--
+  Fixture page for the Redline test suites.
+
+  Deliberately shaped to exercise the selector generator: a unique #id anchor,
+  repeated sibling elements that force :nth-of-type(), classes that are unique
+  and classes that are not, and semantic ancestors for the context field.
+  Keep the single <h1> — the suites target it directly.
+-->
+
+<section class="hero" id="top">
+  <div class="wordmark">
+    <span class="name">Northgate Works</span>
+    <span class="label">Fabrication &middot; Est. 1994</span>
+  </div>
+
+  <div class="hero-copy">
+    <h1 class="hero-title">We make the thing that makes the thing.</h1>
+    <p class="hero-sub">Short-run metal fabrication, prototype to production, with tolerances you can actually hold.</p>
+  </div>
+
+  <div class="cta-bar">
+    <a class="cta-primary" href="#quote">Get a quote</a>
+    <a class="cta-secondary" href="#photo">Text photo</a>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <h2>What we do</h2>
+  <ul>
+    <li>Laser cutting <span class="price">from $80</span></li>
+    <li>Press brake forming <span class="price">from $120</span></li>
+    <li>TIG welding <span class="price">hourly</span></li>
+    <li>Powder coating <span class="price">by lot</span></li>
+  </ul>
+</section>
+
+<section class="proof" id="proof">
+  <h2>Receipts</h2>
+  <div class="card">
+    <p>Turned a napkin sketch into forty finished brackets in nine days.</p>
+    <cite>Delaney Rigging</cite>
+  </div>
+  <div class="card">
+    <p>They caught a tolerance problem in our drawing before it cost us a run.</p>
+    <cite>Ostrander Marine</cite>
+  </div>
+</section>
+
+<footer>
+  <p>Northgate Works &middot; a fictional business used only for testing</p>
+</footer>
+
+</body>
+</html>

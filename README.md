@@ -152,17 +152,32 @@ heavily-styled pages.
 
 ## Tests
 
-Two Playwright suites, both run against real Edge:
+```bash
+npm install
+npm test
+```
 
-- **Injection suite** — mounts `redline.js` on a real page and drives all four
-  modes through the actual UI, checking that generated selectors resolve to
-  exactly one element and that the markdown comes out right.
-- **Extension suite** — loads the unpacked extension for real, exercising
-  `background.js`, `chrome.storage` persistence across a reload, and the
-  toggle-don't-duplicate behaviour.
+Two Playwright suites, both driving **real Edge** against `tests/fixture.html` —
+a self-contained page shaped to stress the selector generator (a unique `#id`
+anchor, repeated siblings that force `:nth-of-type()`, and semantic ancestors).
 
-52 assertions, all passing as of 2026-08-16. The suites are not checked in yet
-— see `HANDOFF.md`.
+- **`npm run test:injection`** — mounts `redline.js` and drives all four modes
+  through the actual UI: real clicks on real elements, real slider drags. Checks
+  that every generated selector resolves to exactly one node, that Tune applies
+  live and records true before/after values, and that the markdown comes out
+  right. *(43 assertions)*
+- **`npm run test:extension`** — loads the unpacked extension for real,
+  exercising `background.js`, `chrome.storage` persistence across a page reload,
+  and toggle-don't-duplicate. Opens a visible window; extensions don't load
+  headless. *(13 assertions)*
+
+56 assertions, all passing as of 2026-08-16. `REDLINE_SHOW_MD=1` on the
+injection suite prints the generated punch list.
+
+Three of the bugs listed in `HANDOFF.md` were found by these suites, not by
+reading the code — including one where clicks were resolved by screen
+coordinates, so keyboard activation was misread as a click on the page's
+top-left corner.
 
 ---
 
