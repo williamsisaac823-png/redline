@@ -13,7 +13,7 @@ desktop.
 
 1. Open **`edge://extensions`**
 2. Turn on **Developer mode** (bottom-left toggle)
-3. Click **Load unpacked** → pick this folder → `builds\redline`
+3. Click **Load unpacked** → pick the folder containing this README
 4. On the Redline card that appears, turn on **Allow access to file URLs**
 
 > **Step 4 is the one that matters.** Without it Redline works on `https://` sites
@@ -65,34 +65,50 @@ The value isn't the note, it's what gets captured with it. Every mark carries a
 CSS selector that's been **verified to match exactly one element on the page**,
 so there's no guessing about which thing you meant:
 
-```markdown
-# Redline — live-wire.html
+````markdown
+# Redline — landing.html
 
-`file:///C:/Users/isaac/Desktop/Projects/builds/tim-sharp/sites/live-wire.html`
+`file:///D:/sites/landing.html`
 Reviewed at **440 × 956** · 3 items
 
-### 1 · PIN
-**headline is clipping at 440px**
+Review notes taken in the browser on the file above. Each item points at one
+element by a CSS selector verified to match exactly one node on the page, so
+there is no ambiguity about which element is meant. Please apply these changes
+to that file.
 
-- `h1` — "We turn the lights on. And we can prove it."
-- selector: `h1`
+- **PIN** — a note about that element.
+- **TEXT** — copy was edited directly. Apply the exact new wording.
+- **TUNE** — values were dialled in live in the browser. Apply them exactly as
+  given; they are measured, not estimates.
+
+---
+
+### 1 · PIN
+**headline is clipping, two lines cut off**
+
+- `h1.hero-title` — "Your headline goes here"
+- selector: `section.hero > div > h1.hero-title`
 - box: 396 × 129 font: Fraunces 44px/43.12px colour: rgb(18, 22, 27)
-- in: `div#coldopen`
+- in: `section#top`
 
 ### 2 · TUNE
 
-- `h1` — "We turn the lights on. And we can prove it."
-- selector: `h1`
+- `h1.hero-title` — "Your headline goes here"
+- selector: `section.hero > div > h1.hero-title`
 - font-size: `44px` → **`26px`**
-- in: `div#coldopen`
+- in: `section#top`
 
 ### 3 · TEXT
 
-- `span.label` — "Contractors Inc. · Alpharetta GA"
-- selector: `div.wordmark > span.label`
-- text: "Contractors Inc. · Alpharetta GA" → **"TEXT A PHOTO"**
-- in: `div#coldopen`
-```
+- `a.cta-secondary` — "Text photo"
+- selector: `.cta-bar > a:nth-of-type(2)`
+- text: "Text photo" → **"Text a photo"**
+- in: `section#top`
+````
+
+The header is there so a **cold** session understands the paste. Redline needs
+no integration with Claude and no knowledge of it on Claude's side — the
+markdown is the entire interface.
 
 Tune mode is the sharp one: it turns *"make it smaller"* into
 *`font-size: 44px → 26px`*. No round trip guessing what "smaller" meant.
@@ -145,5 +161,12 @@ Two Playwright suites, both run against real Edge:
   `background.js`, `chrome.storage` persistence across a reload, and the
   toggle-don't-duplicate behaviour.
 
-52 assertions, all passing as of 2026-08-16. The suites live in the scratchpad
-rather than the repo; see `HANDOFF.md` if you want them checked in.
+52 assertions, all passing as of 2026-08-16. The suites are not checked in yet
+— see `HANDOFF.md`.
+
+---
+
+## Licence
+
+MIT. Not affiliated with Anthropic; "Claude Design" is referenced only to
+describe the workflow this reproduces.

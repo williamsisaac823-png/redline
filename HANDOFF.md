@@ -4,14 +4,15 @@ _Last updated: 2026-08-16_
 
 ## What was built and why
 
-Isaac was reviewing the tim-sharp site directions (`live-wire.html` et al) in Edge
-DevTools device emulation at 440px and wanted Claude Design's annotate workflow —
-click an element, pin a comment, batch them, send to Claude — but in his own
-browser, on any page, not tied to one project.
+Built while reviewing a set of single-file HTML design directions in Edge
+DevTools device emulation at 440px. Claude Design gives you exactly the right
+workflow for that — click an element, pin a comment, batch them, send to Claude
+— but only on its own canvas. This is the same workflow in your own browser, on
+any page.
 
-Redline is a Manifest V3 Edge/Chrome extension that does exactly that. It is a
-**general-purpose tool**, explicitly not a tim-sharp asset: it works on local
-`file://` HTML, live client sites, anything.
+Redline is a Manifest V3 Edge/Chrome extension. It is a **general-purpose tool**,
+deliberately not tied to any one project: it works on local `file://` HTML, live
+sites, anything you can open.
 
 The design bet: the comment text is the cheap half. The valuable half is what
 gets captured *with* it — a verified-unique CSS selector, the element's text,
@@ -39,14 +40,10 @@ smaller" referred to.
 
 **Not done / known gaps:**
 
-- **Not installed in Isaac's real Edge yet.** That needs 4 GUI clicks in
-  `edge://extensions` that can't be automated — see README. The
-  `Launch Edge with Redline.bat` launcher works today as a no-install
-  alternative and was proven by the test harness.
-- **Test suites are not checked in.** They live in the session scratchpad at
-  `…\scratchpad\test-redline.js` and `test-extension.js`. Worth moving into
-  `tests/` if this gets iterated on. They hardcode a Playwright path out of the
-  npx cache (`_npx/9833c18b2d85bc59`) — brittle; a real devDependency would be
+- **Test suites are not checked in.** Two Playwright scripts written during the
+  build (`test-redline.js`, `test-extension.js`) live outside the repo. Worth
+  moving into `tests/` if this gets iterated on. They resolve Playwright out of
+  the local npx cache by absolute path — brittle; a real devDependency would be
   better.
 - **No icon.** Uses the default puzzle-piece. Cosmetic.
 - Chrome/Firefox untested. Chrome should be identical (same MV3); Firefox would
@@ -58,8 +55,8 @@ smaller" referred to.
 
 | Decision | Why | Rejected |
 |---|---|---|
-| Browser extension | Isaac explicitly wanted it available everywhere, not per-project. Persistent toolbar button, no editing HTML files. | Bookmarklet / console paste — has to be re-armed on every reload. Kept as a possibility since `redline.js` is self-contained and would still work pasted into a console. |
-| Clipboard handoff | Zero infrastructure, works on `file://` today. | Writing `FEEDBACK.md` via File System Access API — needs folder-permission plumbing and `file://` support is shaky. Local server — violates the no-daemons rule (7.2 GB RAM machine). |
+| Browser extension | Has to be available everywhere, not per-project. Persistent toolbar button, no editing the HTML files under review. | Bookmarklet / console paste — has to be re-armed on every reload. Kept as a possibility since `redline.js` is self-contained and would still work pasted into a console. |
+| Clipboard handoff | Zero infrastructure, works on `file://` today. | Writing `FEEDBACK.md` via File System Access API — needs folder-permission plumbing and `file://` support is shaky. A local server — rejected outright: a background daemon is too much to run permanently for this. |
 | Text fingerprint, no screenshots | Selector + text + box + computed styles is enough to locate and fix the code, and keeps output pasteable as plain text. | `html2canvas` element crops — extra dependency, images can't ride along in a markdown paste. |
 | `host_permissions: ["<all_urls>"]` | `activeTab` alone only grants page access on a genuine toolbar click; injection failed under test without this. Made it deterministic. | activeTab-only — fragile, and the failure mode ("clicked the button, nothing happened") is exactly the kind that wastes an evening. |
 | Shadow DOM for all UI | These pages carry heavy custom CSS; two-way style isolation is non-negotiable. | Plain injected DOM. |
@@ -87,7 +84,7 @@ Worth recording, because two of these would have shipped silently:
 ## Next steps
 
 1. **Install it** — 4 clicks per README, and don't miss "Allow access to file URLs."
-2. Use it on the tim-sharp pages; that was the trigger. See whether the punch
-   list format is actually what's wanted when it reaches Claude.
+2. Use it on a real review pass and see whether the punch list format holds up
+   once it actually reaches Claude.
 3. If it earns its keep: move the tests into `tests/`, add a real
    `package.json` with Playwright as a devDependency, and add an icon.
