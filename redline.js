@@ -949,6 +949,30 @@
     );
     out.push("");
 
+    // A cold Claude in a fresh session has never heard of this tool, so the
+    // paste has to explain itself. Only legend the kinds actually present.
+    const kinds = new Set(pins.map((p) => p.kind));
+    const legend = {
+      pin: "**PIN** — a note about that element.",
+      draw: "**DRAW** — an area was circled; the note covers every element listed under it.",
+      text: "**TEXT** — copy was edited directly. Apply the exact new wording.",
+      tune: "**TUNE** — values were dialled in live in the browser. Apply them exactly as given; they are measured, not estimates.",
+    };
+
+    out.push(
+      "Review notes taken in the browser on the file above. Each item points at " +
+      "one element by a CSS selector verified to match exactly one node on the " +
+      "page, so there is no ambiguity about which element is meant. Please apply " +
+      "these changes to that file."
+    );
+    out.push("");
+    ["pin", "draw", "text", "tune"].forEach((k) => {
+      if (kinds.has(k)) out.push("- " + legend[k]);
+    });
+    out.push("");
+    out.push("---");
+    out.push("");
+
     pins.forEach((p, i) => {
       const t = p.target;
       out.push("### " + (i + 1) + " · " + p.kind.toUpperCase());
